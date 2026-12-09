@@ -137,7 +137,8 @@ function renderSetup() {
   topicInput.name = "topic";
   topicInput.type = "text";
   topicInput.maxLength = 80;
-  topicInput.value = state.topic || "Data structures and algorithms";
+  topicInput.value = state.topic;
+  topicInput.placeholder = "DSA";
   topicInput.required = true;
   const hint = element("p", "field-hint", "A subject, skill, or role — up to 80 characters.");
 
