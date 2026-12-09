@@ -1,7 +1,9 @@
 "use strict";
 
-const USE_MOCK = true;
-const MAX_QUESTIONS = 3;
+const USE_MOCK = false;
+const API_BASE_URL = "http://127.0.0.1:8000";
+const MAX_QUESTIONS = 6;
+const MOCK_MAX_QUESTIONS = 3;
 
 const mockQuestions = [
   "You’re given an array of integers and a target. How would you find two numbers that add up to the target? Talk me through your approach and its time complexity.",
@@ -15,7 +17,7 @@ const mockFeedback = [
   "Good catch. Adding each value only after checking its complement prevents reusing the same index, while still finding the pair in [3, 3]."
 ];
 
-const report = {
+const mockReport = {
   score: 82,
   verdict: "PASS",
   title: "Strong fundamentals",
@@ -41,7 +43,10 @@ const state = {
   topic: "",
   difficulty: "Medium",
   questionIndex: 0,
+  maxQuestions: USE_MOCK ? MOCK_MAX_QUESTIONS : MAX_QUESTIONS,
+  sessionId: null,
   waiting: false,
+  draft: "",
   messages: []
 };
 
@@ -61,6 +66,36 @@ function setError(message) {
 function clearError() {
   errorBanner.textContent = "";
   errorBanner.hidden = true;
+}
+
+async function apiRequest(path, payload) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    throw new Error("Couldn’t reach the interview server. Make sure the backend is running, then try again.");
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The server returned an unreadable response. Please try again.");
+  }
+  if (!response.ok) {
+    const apiError = result && result.error;
+    const message = apiError && typeof apiError === "object" ? apiError.message : apiError;
+    throw new Error(typeof message === "string" ? message : "The request failed. Please try again.");
+  }
+  return result;
+}
+
+function errorMessage(error) {
+  return error instanceof Error ? error.message : "Something went wrong. Please try again.";
 }
 
 function setHeaderAction(label, action) {
@@ -139,7 +174,7 @@ function renderSetup() {
   startButton.type = "submit";
   startButton.append(document.createTextNode("Start interview "), element("span", "", "→"));
   form.append(topicLabel, topicInput, hint, fieldset, startButton);
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearError();
     const topic = topicInput.value.trim();
@@ -155,10 +190,43 @@ function renderSetup() {
     }
     state.topic = topic;
     state.difficulty = selectedDifficulty.value;
-    state.questionIndex = 0;
-    state.waiting = false;
-    state.messages = [{ type: "interviewer", text: mockQuestions[0] }];
-    renderInterview();
+    startButton.disabled = true;
+    startButton.replaceChildren(document.createTextNode("Starting interview…"));
+    try {
+      const start = USE_MOCK
+        ? {
+            session_id: null,
+            question: mockQuestions[0],
+            question_number: 1,
+            max_questions: MOCK_MAX_QUESTIONS
+          }
+        : await apiRequest("/api/start", { topic, difficulty: state.difficulty });
+      if (
+        !start
+        || typeof start !== "object"
+        || typeof start.question !== "string"
+        || !start.question.trim()
+        || !Number.isInteger(start.question_number)
+        || !Number.isInteger(start.max_questions)
+        || start.question_number < 1
+        || start.max_questions < start.question_number
+        || start.max_questions > MAX_QUESTIONS
+        || (!USE_MOCK && typeof start.session_id !== "string")
+      ) {
+        throw new Error("The server returned an invalid interview setup. Please try again.");
+      }
+      state.sessionId = start.session_id;
+      state.questionIndex = start.question_number - 1;
+      state.maxQuestions = start.max_questions;
+      state.waiting = false;
+      state.draft = "";
+      state.messages = [{ type: "interviewer", text: start.question }];
+      renderInterview();
+    } catch (error) {
+      startButton.disabled = false;
+      startButton.replaceChildren(document.createTextNode("Start interview "), element("span", "", "→"));
+      setError(errorMessage(error));
+    }
   });
 
   card.append(heading, form);
@@ -212,14 +280,14 @@ function renderInterview() {
   const progressArea = element("div", "progress-area");
   const progressLabel = element("div", "progress-label");
   progressLabel.append(
-    element("span", "", `QUESTION ${state.questionIndex + 1} OF ${MAX_QUESTIONS}`),
-    element("span", "", `${MAX_QUESTIONS - state.questionIndex} questions to go`)
+    element("span", "", `QUESTION ${state.questionIndex + 1} OF ${state.maxQuestions}`),
+    element("span", "", `${state.maxQuestions - state.questionIndex} questions to go`)
   );
   const track = element("div", "progress-track");
   track.setAttribute("role", "img");
-  track.setAttribute("aria-label", `Question ${state.questionIndex + 1} of ${MAX_QUESTIONS}`);
+  track.setAttribute("aria-label", `Question ${state.questionIndex + 1} of ${state.maxQuestions}`);
   const trackFill = element("span");
-  trackFill.style.width = `${((state.questionIndex + 1) / MAX_QUESTIONS) * 100}%`;
+  trackFill.style.width = `${((state.questionIndex + 1) / state.maxQuestions) * 100}%`;
   track.append(trackFill);
   progressArea.append(progressLabel, track);
 
@@ -238,6 +306,7 @@ function renderInterview() {
   textarea.id = "answer";
   textarea.rows = 2;
   textarea.placeholder = "Type your answer here…";
+  textarea.value = state.draft;
   textarea.required = true;
   textarea.disabled = state.waiting;
   const actions = element("div", "answer-actions");
@@ -258,15 +327,56 @@ function renderInterview() {
       return;
     }
     clearError();
+    state.draft = answer;
     state.messages.push({ type: "candidate", text: answer });
     state.waiting = true;
     renderInterview();
-    requestMockReply(state.questionIndex);
+    if (USE_MOCK) requestMockReply(state.questionIndex);
+    else requestAnswer(answer);
   });
 
   card.append(progressArea, conversation, form);
   page.append(topline, card);
   app.replaceChildren(page);
+}
+
+async function requestAnswer(answer) {
+  try {
+    const result = await apiRequest("/api/answer", {
+      session_id: state.sessionId,
+      answer
+    });
+    if (
+      !result
+      || typeof result !== "object"
+      || typeof result.feedback !== "string"
+      || !result.feedback.trim()
+      || typeof result.finished !== "boolean"
+      || !Number.isInteger(result.question_number)
+      || result.question_number < 1
+      || result.question_number > state.maxQuestions
+      || (!result.finished && (typeof result.next_question !== "string" || !result.next_question.trim()))
+    ) {
+      throw new Error("The server returned an invalid interview reply. Please try again.");
+    }
+
+    state.waiting = false;
+    state.draft = "";
+    state.messages.push({ type: "feedback", text: result.feedback });
+    state.questionIndex = result.question_number - 1;
+    if (result.finished) {
+      renderFinished();
+      return;
+    }
+    state.messages.push({ type: "interviewer", text: result.next_question });
+    renderInterview();
+  } catch (error) {
+    state.waiting = false;
+    const lastMessage = state.messages[state.messages.length - 1];
+    if (lastMessage && lastMessage.type === "candidate") state.messages.pop();
+    renderInterview();
+    setError(errorMessage(error));
+  }
 }
 
 function requestMockReply(questionIndex) {
@@ -280,7 +390,7 @@ function requestMockReply(questionIndex) {
   window.setTimeout(() => {
     try {
       state.messages.push({ type: "feedback", text: mockFeedback[questionIndex] });
-      if (questionIndex + 1 === MAX_QUESTIONS) {
+      if (questionIndex + 1 === MOCK_MAX_QUESTIONS) {
         state.waiting = false;
         renderFinished();
         return;
@@ -310,7 +420,7 @@ function renderFinished() {
   const page = makePage("page-narrow finished-page");
   page.append(
     element("div", "eyebrow", "SESSION COMPLETE"),
-    element("h1", "", "That’s three questions done."),
+    element("h1", "", "Interview complete."),
     element("p", "intro", "Your practice session is complete. Take a moment to review your feedback.")
   );
   const card = element("section", "card finished-card");
@@ -319,24 +429,54 @@ function renderFinished() {
   card.append(
     icon,
     element("h2", "", "Nice work showing up."),
-    element("p", "", `You finished all ${MAX_QUESTIONS} questions on ${state.topic}. Your report is ready.`)
+    element("p", "", `You finished ${state.questionIndex + 1} questions on ${state.topic}. Your report is ready.`)
   );
   const button = element("button", "button button-primary button-full");
   button.type = "button";
   button.append(document.createTextNode("See your report "), element("span", "", "→"));
   button.addEventListener("click", () => {
     clearError();
-    renderReport();
+    requestReport(button);
   });
   page.append(card, button);
   app.replaceChildren(page);
+}
+
+async function requestReport(button) {
+  button.disabled = true;
+  button.textContent = "Preparing your report…";
+  try {
+    const result = USE_MOCK ? mockReport : await apiRequest("/api/report", { session_id: state.sessionId });
+    if (!result || typeof result !== "object") {
+      throw new Error("The server returned an invalid report. Please try again.");
+    }
+    const listsAreValid = ["strengths", "improvements", "topics"].every(
+      (key) => Array.isArray(result[key]) && result[key].every((item) => typeof item === "string")
+    );
+    if (
+      !Number.isInteger(result.score)
+      || result.score < 0
+      || result.score > 100
+      || !["PASS", "FAIL"].includes(result.verdict)
+      || typeof result.title !== "string"
+      || typeof result.summary !== "string"
+      || !listsAreValid
+    ) {
+      throw new Error("The server returned an invalid report. Please try again.");
+    }
+    renderReport(result);
+  } catch (error) {
+    button.disabled = false;
+    button.replaceChildren(document.createTextNode("See your report "), element("span", "", "→"));
+    setError(errorMessage(error));
+  }
 }
 
 function addListItems(list, items) {
   items.forEach((text) => list.append(element("li", "", text)));
 }
 
-function renderReport() {
+function renderReport(reportData) {
   state.screen = "report";
   setHeaderAction("New practice", () => {
     clearError();
@@ -347,7 +487,7 @@ function renderReport() {
 
   const page = makePage("page-narrow report-page");
   page.append(
-    element("div", "eyebrow", "SESSION COMPLETE · 5 MIN"),
+    element("div", "eyebrow", "SESSION COMPLETE"),
     element("h1", "", "You showed up. That’s progress."),
     element("p", "intro", `Here’s a snapshot of your ${state.topic} practice.`)
   );
@@ -356,22 +496,22 @@ function renderReport() {
   scoreCard.setAttribute("aria-label", "Interview score");
   const scoreWrap = element("div", "score-wrap");
   const scoreRing = element("div", "score-ring");
-  scoreRing.append(element("span", "score-value", String(report.score)), element("span", "score-out-of", "/ 100"));
+  scoreRing.append(element("span", "score-value", String(reportData.score)), element("span", "score-out-of", "/ 100"));
   scoreWrap.append(scoreRing);
   const summary = element("div", "score-summary");
   summary.append(
-    element("span", "verdict", `✓ ${report.verdict}`),
-    element("h2", "", report.title),
-    element("p", "", report.summary)
+    element("span", "verdict", `✓ ${reportData.verdict}`),
+    element("h2", "", reportData.title),
+    element("p", "", reportData.summary)
   );
   scoreCard.append(scoreWrap, summary);
 
-  const strengths = makeFeedbackCard("↗", "strength-icon", "What went well", "Keep leaning into these strengths.", report.strengths);
-  const improvements = makeFeedbackCard("↗", "improve-icon", "Room to improve", "Small details that make a big difference.", report.improvements);
+  const strengths = makeFeedbackCard("↗", "strength-icon", "What went well", "Keep leaning into these strengths.", reportData.strengths);
+  const improvements = makeFeedbackCard("↗", "improve-icon", "Room to improve", "Small details that make a big difference.", reportData.improvements);
   const topics = element("section", "card topics-card");
   topics.append(makeSectionTitle("✦", "topics-icon", "Topics to revisit", "A good place to focus next."));
   const tags = element("div", "topic-tags");
-  report.topics.forEach((topic) => tags.append(element("span", "", topic)));
+  reportData.topics.forEach((topic) => tags.append(element("span", "", topic)));
   topics.append(tags);
 
   const again = element("button", "button button-primary button-full report-cta");
