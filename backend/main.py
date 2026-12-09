@@ -1,12 +1,14 @@
 import json
 import threading
 import uuid
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
 from .llm_service import (
@@ -358,3 +360,10 @@ def interview_report(request: ReportRequest):
             session = sessions.get(request.session_id)
             if session is not None:
                 session["report_processing"] = False
+
+
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True),
+    name="frontend",
+)
