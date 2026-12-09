@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your interview report · Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <a class="quiet-link" href="setup.html">New practice</a>
+  </header>
+
+  <main class="page page-narrow report-page">
+    <div class="eyebrow">SESSION COMPLETE <span class="eyebrow-dot">·</span> 12 MIN</div>
+    <h1>You showed up.<br class="desktop-break"> That’s progress.</h1>
+    <p class="intro">Here’s a snapshot of your data structures &amp; algorithms practice.</p>
+
+    <section class="card score-card" aria-label="Interview score">
+      <div class="score-wrap">
+        <div class="score-ring"><span class="score-value">82</span><span class="score-out-of">/ 100</span></div>
+      </div>
+      <div class="score-summary">
+        <span class="verdict"><span aria-hidden="true">✓</span> PASS</span>
+        <h2>Strong fundamentals</h2>
+        <p>You explained your thinking clearly and chose efficient approaches. A little more attention to edge cases will make your answers even stronger.</p>
+      </div>
+    </section>
+
+    <section class="card feedback-card" aria-labelledby="strengths-heading">
+      <div class="section-title">
+        <span class="section-icon strength-icon" aria-hidden="true">↗</span>
+        <div><h2 id="strengths-heading">What went well</h2><p>Keep leaning into these strengths.</p></div>
+      </div>
+      <ul class="feedback-list">
+        <li><strong>Clear problem-solving.</strong> You explained your approach before jumping into details.</li>
+        <li><strong>Good complexity analysis.</strong> You correctly identified O(n) time and space for the two-sum approach.</li>
+        <li><strong>Strong fundamentals.</strong> Your use of a hash set showed a solid grasp of efficient lookups.</li>
+      </ul>
+    </section>
+
+    <section class="card feedback-card" aria-labelledby="improve-heading">
+      <div class="section-title">
+        <span class="section-icon improve-icon" aria-hidden="true">↗</span>
+        <div><h2 id="improve-heading">Room to improve</h2><p>Small details that make a big difference.</p></div>
+      </div>
+      <ul class="feedback-list">
+        <li><strong>Call out edge cases.</strong> Mention duplicate values, empty input, and whether an element can be reused.</li>
+        <li><strong>State assumptions.</strong> Clarify if the input is sorted or if more than one valid pair may exist.</li>
+      </ul>
+    </section>
+
+    <section class="card topics-card" aria-labelledby="topics-heading">
+      <div class="section-title">
+        <span class="section-icon topics-icon" aria-hidden="true">✦</span>
+        <div><h2 id="topics-heading">Topics to revisit</h2><p>A good place to focus next.</p></div>
+      </div>
+      <div class="topic-tags"><span>Hash maps &amp; sets</span><span>Array edge cases</span><span>Two-pointer patterns</span></div>
+    </section>
+
+    <a class="button button-primary button-full report-cta" href="setup.html">Practise again <span aria-hidden="true">→</span></a>
+    <nav class="demo-links" aria-label="Preview other pages">
+      <span>Preview:</span> <a href="setup.html">Setup</a> <a href="interview.html">Interview</a>
+    </nav>
+  </main>
+</body>
+</html>

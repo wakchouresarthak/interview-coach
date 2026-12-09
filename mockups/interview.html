@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your interview · Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <a class="quiet-link" href="setup.html">End session</a>
+  </header>
+
+  <main class="page page-chat">
+    <div class="interview-topline">
+      <div>
+        <div class="step-label">YOUR SESSION</div>
+        <h1>Data structures &amp; algorithms</h1>
+      </div>
+      <span class="difficulty-pill">Medium</span>
+    </div>
+
+    <section class="card chat-card" aria-label="Interview conversation">
+      <div class="progress-area">
+        <div class="progress-label"><span>QUESTION 3 OF 6</span><span>About 6 min left</span></div>
+        <div class="progress-track" role="img" aria-label="3 of 6 questions"><span></span></div>
+      </div>
+
+      <div class="conversation">
+        <article class="message interviewer-message">
+          <div class="avatar interviewer-avatar" aria-hidden="true">IC</div>
+          <div class="message-body">
+            <div class="speaker">Your interviewer <span>10:42 AM</span></div>
+            <div class="bubble">
+              <p>Nice work explaining the trade-offs between a hash map and a sorted array. Let’s build on that.</p>
+              <p>You’re given an array of integers and a target. How would you find two numbers that add up to the target? Talk me through your approach and its time complexity.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="message candidate-message">
+          <div class="message-body">
+            <div class="speaker">You <span>10:44 AM</span></div>
+            <div class="bubble">
+              <p>I’d iterate through the array and keep a set of numbers I’ve seen. For each number, I check whether target minus that number is already in the set. If it is, I’ve found the pair. Otherwise I add the current number and continue.</p>
+              <p>That should be O(n) time and O(n) extra space.</p>
+            </div>
+          </div>
+          <div class="avatar candidate-avatar" aria-hidden="true">Y</div>
+        </article>
+
+        <div class="feedback-note">
+          <span class="feedback-icon" aria-hidden="true">✦</span>
+          <p><strong>Good approach.</strong> You identified the complement lookup and gave the right complexity. One thing to consider: what should happen if the same array index can’t be used twice?</p>
+        </div>
+
+        <article class="message interviewer-message next-question">
+          <div class="avatar interviewer-avatar" aria-hidden="true">IC</div>
+          <div class="message-body">
+            <div class="speaker">Your interviewer <span>10:45 AM</span></div>
+            <div class="bubble">
+              <p>How would you make sure you never match an element with itself? Could you walk through your solution with <code>[3, 3]</code> and a target of <code>6</code>?</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <form class="answer-form">
+        <label class="sr-only" for="answer">Your answer</label>
+        <textarea id="answer" rows="2" placeholder="Type your answer here…"></textarea>
+        <div class="answer-actions">
+          <span>Take your time — your answer is private.</span>
+          <button class="button button-primary" type="button">Send answer <span aria-hidden="true">↑</span></button>
+        </div>
+      </form>
+    </section>
+    <nav class="demo-links" aria-label="Preview other pages">
+      <span>Preview:</span> <a href="setup.html">Setup</a> <a href="report.html">Sample report</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up your interview · Interview Coach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Interview Coach home">
+      <span class="brand-mark" aria-hidden="true">ic</span>
+      <span>Interview Coach</span>
+    </a>
+    <span class="header-note">A little practice goes a long way.</span>
+  </header>
+
+  <main class="page page-narrow">
+    <div class="eyebrow">YOUR NEXT PRACTICE SESSION</div>
+    <h1>Get interview-ready,<br class="desktop-break"> one question at a time.</h1>
+    <p class="intro">Choose what you’d like to work on. Your interviewer will tailor the questions to you.</p>
+
+    <section class="card setup-card" aria-labelledby="setup-heading">
+      <div class="card-heading">
+        <div>
+          <div class="step-label">01 <span>·</span> SET UP</div>
+          <h2 id="setup-heading">Make it yours</h2>
+        </div>
+        <span class="time-estimate">About 10 min</span>
+      </div>
+
+      <form>
+        <label for="topic">What would you like to practise?</label>
+        <input id="topic" name="topic" type="text" value="Data structures and algorithms" maxlength="80">
+        <p class="field-hint">A subject, skill, or role — up to 80 characters.</p>
+
+        <fieldset>
+          <legend>Choose a difficulty</legend>
+          <div class="difficulty-options">
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="easy">
+              <span class="difficulty-copy"><strong>Easy</strong><small>Warm up</small></span>
+            </label>
+            <label class="difficulty-option selected">
+              <input type="radio" name="difficulty" value="medium" checked>
+              <span class="difficulty-copy"><strong>Medium</strong><small>Just right</small></span>
+              <span class="selected-mark" aria-hidden="true">✓</span>
+            </label>
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="hard">
+              <span class="difficulty-copy"><strong>Hard</strong><small>Stretch yourself</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <a class="button button-primary button-full" href="interview.html">
+          Start interview <span aria-hidden="true">→</span>
+        </a>
+      </form>
+    </section>
+
+    <p class="reassurance"><span class="reassurance-icon" aria-hidden="true">✦</span> No pressure. You’ll get thoughtful feedback after you finish.</p>
+    <nav class="demo-links" aria-label="Preview other pages">
+      <span>Preview:</span> <a href="interview.html">Interview</a> <a href="report.html">Sample report</a>
+    </nav>
+  </main>
+</body>
+</html>
