@@ -1,7 +1,6 @@
 "use strict";
 
 const USE_MOCK = false;
-const API_BASE_URL = "http://127.0.0.1:8000";
 const MAX_QUESTIONS = 6;
 const MOCK_MAX_QUESTIONS = 3;
 
@@ -71,7 +70,7 @@ function clearError() {
 async function apiRequest(path, payload) {
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
