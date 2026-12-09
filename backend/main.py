@@ -11,13 +11,22 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
-from .llm_service import (
-    LLMConfigurationError,
-    LLMResponseError,
-    LLMServiceBusyError,
-    complete,
-)
-from .prompts import INTERVIEWER_PROMPT, REPORT_PROMPT
+if __package__:
+    from .llm_service import (
+        LLMConfigurationError,
+        LLMResponseError,
+        LLMServiceBusyError,
+        complete,
+    )
+    from .prompts import INTERVIEWER_PROMPT, REPORT_PROMPT
+else:
+    from llm_service import (
+        LLMConfigurationError,
+        LLMResponseError,
+        LLMServiceBusyError,
+        complete,
+    )
+    from prompts import INTERVIEWER_PROMPT, REPORT_PROMPT
 
 MAX_QUESTIONS = 6
 MAX_ANSWER_LENGTH = 10000
